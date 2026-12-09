@@ -150,7 +150,7 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
     {
         DateTimeOffset sunsetUtc = await _weatherService.GetSunsetAsync();
         DateTime sunsetLocal = sunsetUtc.LocalDateTime;
-        HeutigerSonnenuntergang = $"{sunsetLocal:HH:mm:ss}";
+        HeutigerSonnenuntergang = $"{sunsetLocal:HH:mm}";
 
 
         if (DateTime.Now < sunsetLocal)
