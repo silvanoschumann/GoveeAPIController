@@ -62,7 +62,9 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         }
     }
 
-    public string Response => $"{ResponseCode}, {ResponseMessage}";
+    public string Response => string.IsNullOrWhiteSpace(ResponseCode)
+        ? "Noch keine Rückmeldung"
+        : $"{ResponseCode} · {ResponseMessage}";
 
     private string _responseCode;
     public string ResponseCode
