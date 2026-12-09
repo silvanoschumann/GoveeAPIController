@@ -16,6 +16,7 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
     private IApiService _apiService;
     private IHttpService _httpService;
     private OpenWeatherService _weatherService;
+    private bool _isPowerCommandInProgress;
 
     public event PropertyChangedEventHandler PropertyChanged;
 
@@ -262,9 +263,9 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         await _httpService.SetBrightness(brightness);
     }
 
-    public async Task PutOnOff(string OnOff)
+    public async Task<bool> PutOnOff(string OnOff)
     {
-        await _httpService.ToggleLight(OnOff);
+        return await _httpService.ToggleLight(OnOff);
     }
 
     public async Task PutColor(RgbColor color)
@@ -308,13 +309,27 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
 
     private async void TglBtnSwitch_Click(object sender, RoutedEventArgs e)
     {
-        if (TglBtnSwitch.IsChecked == false)
+        if (_isPowerCommandInProgress)
         {
-            await PutOnOff("off");
+            return;
         }
-        else
+
+        bool requestedOn = TglBtnSwitch.IsChecked == true;
+        _isPowerCommandInProgress = true;
+        TglBtnSwitch.SetCurrentValue(UIElement.IsEnabledProperty, false);
+
+        try
         {
-            await PutOnOff("on");
+            bool succeeded = await PutOnOff(requestedOn ? "on" : "off");
+            if (!succeeded)
+            {
+                IsSwitchOn = !requestedOn;
+            }
+        }
+        finally
+        {
+            _isPowerCommandInProgress = false;
+            TglBtnSwitch.SetCurrentValue(UIElement.IsEnabledProperty, HasAPIKey);
         }
     }
 

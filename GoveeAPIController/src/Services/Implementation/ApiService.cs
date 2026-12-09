@@ -52,8 +52,23 @@ public class ApiService : IApiService
             request.Content = new StringContent(json, null, "application/json");
 
             HttpResponseMessage response = await _client.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-            Debug.WriteLine(await response.Content.ReadAsStringAsync());
+            string responseBody = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"Govee control HTTP {(int)response.StatusCode}: {responseBody}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show($"Govee request failed (HTTP {(int)response.StatusCode}).\n{responseBody}");
+                return false;
+            }
+
+            ApiCommandResponse apiResponse = JsonConvert.DeserializeObject<ApiCommandResponse>(responseBody);
+            if (apiResponse is null || apiResponse.code != 200)
+            {
+                string message = apiResponse?.message ?? "The API returned an invalid response.";
+                MessageBox.Show($"Govee rejected the command (code {apiResponse?.code.ToString() ?? "unknown"}).\n{message}");
+                return false;
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -61,5 +76,11 @@ public class ApiService : IApiService
             MessageBox.Show(ex.Message);
             return false;
         }
+    }
+
+    private sealed class ApiCommandResponse
+    {
+        public int code { get; set; }
+        public string message { get; set; }
     }
 }
