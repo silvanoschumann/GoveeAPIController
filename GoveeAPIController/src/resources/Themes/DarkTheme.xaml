@@ -8,6 +8,7 @@
     <SolidColorBrush x:Key="BorderColor" Color="#343a40"/>
     <SolidColorBrush x:Key="MouseOverBackgroundColor" Color="#495057"/>
     <SolidColorBrush x:Key="SliderColor" Color="#89A306"/>
+    <SolidColorBrush x:Key="PanelColor" Color="#292929"/>
 
     <Style TargetType="{x:Type MW:MetroWindow}" x:Key="WindowTheme">
         <Setter Property="Background" Value="{DynamicResource BackgroundColor}" />

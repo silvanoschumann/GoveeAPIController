@@ -84,6 +84,7 @@ namespace GoveeAPIController.View
             }
 
             GoveeApplication.SetTheme(selectedTheme);
+            MainWindow.SetTheme();
 
             var dialogSetting = new MetroDialogSettings
             {

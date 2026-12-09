@@ -3,6 +3,7 @@ using GoveeAPIController.src.Services;
 using GoveeAPIController.src.Services.Implementation;
 using GoveeAPIController.src.Services.Interfaces;
 using GoveeAPIController.View;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media;
 
@@ -344,39 +345,22 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
 
     public static void SetTheme()
     {
-        //string workingDir = Environment.CurrentDirectory;
-        //string parnetDir = Directory.GetParent(workingDir).Parent.Parent.FullName;
-        //Environment.CurrentDirectory = parnetDir;
-        //if (Directory.Exists(THEMESFOLDER))
-        //{
-        //    var themeFiles = Directory.GetFiles(THEMESFOLDER, "*xaml");
-        //    foreach (var themeFile in themeFiles)
-        //    {
-        //        themeCollection.Add(new Theme()
-        //        {
-        //            Name = themeFile.Replace(THEMESFOLDER + "\\", ""),
-        //            Path = themeFile
-        //        });
-        //    }
-        //}
         string theme = GoveeApplication.CurrentTheme.Path;
         var uri = new Uri(theme, UriKind.Relative);
         ResourceDictionary resourceDict = new() { Source = uri };
 
-        //RemoveExistingTheme();
-        Application.Current.Resources.MergedDictionaries.Add(resourceDict);
-    }
+        var mergedDictionaries = Application.Current.Resources.MergedDictionaries;
+        var existingTheme = mergedDictionaries.FirstOrDefault(dictionary =>
+            dictionary.Source is not null &&
+            (dictionary.Source.OriginalString.EndsWith("LightTheme.xaml", StringComparison.OrdinalIgnoreCase) ||
+             dictionary.Source.OriginalString.EndsWith("DarkTheme.xaml", StringComparison.OrdinalIgnoreCase)));
 
-    //public static void RemoveExistingTheme()
-    //{
-    //    foreach (var item in Application.Current.Resources.MergedDictionaries)
-    //    {
-    //        //if (item.Source.ToString().Contains(LIGHTTHEMEURL) || item.Source.ToString().Contains(DARKTHEMEURL))
-    //        //{
-    //        Application.Current.Resources.MergedDictionaries.Remove(item);
-    //        break;
-    //        //}
-    //    }
-    //}
+        if (existingTheme is not null)
+        {
+            mergedDictionaries.Remove(existingTheme);
+        }
+
+        mergedDictionaries.Add(resourceDict);
+    }
 
 }
