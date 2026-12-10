@@ -1,5 +1,4 @@
 using GoveeAPIController.src.Models;
-using GoveeAPIController.src.Services.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -8,15 +7,22 @@ using System.Windows.Media;
 
 namespace GoveeAPIController.View;
 
-public partial class SegmentControlView : MahApps.Metro.Controls.MetroWindow
+public partial class SegmentControlView : UserControl
 {
-    private readonly IHttpService _httpService;
+    private readonly Func<int[], RgbColor, Task<bool>> _applySegments;
+    private bool _canApply;
 
-    public SegmentControlView(IHttpService httpService)
+    public SegmentControlView(Func<int[], RgbColor, Task<bool>> applySegments)
     {
-        _httpService = httpService;
+        _applySegments = applySegments;
         InitializeComponent();
         UpdateColorPreview();
+    }
+
+    public void SetCanApply(bool canApply)
+    {
+        _canApply = canApply;
+        ApplyButton.IsEnabled = canApply;
     }
 
     private void ColorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -56,7 +62,7 @@ public partial class SegmentControlView : MahApps.Metro.Controls.MetroWindow
 
         try
         {
-            bool succeeded = await _httpService.SetSegmentColor(selectedSegments, new RgbColor
+            bool succeeded = await _applySegments(selectedSegments, new RgbColor
             {
                 r = (short)RedSlider.Value,
                 g = (short)GreenSlider.Value,
@@ -67,11 +73,9 @@ public partial class SegmentControlView : MahApps.Metro.Controls.MetroWindow
         }
         finally
         {
-            ApplyButton.IsEnabled = true;
+            ApplyButton.IsEnabled = _canApply;
         }
     }
-
-    private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 
     private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
     {

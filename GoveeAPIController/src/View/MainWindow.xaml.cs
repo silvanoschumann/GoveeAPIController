@@ -16,6 +16,10 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
     private IApiService _apiService;
     private IHttpService _httpService;
     private OpenWeatherService _weatherService;
+    private TemperatureControlView _temperatureControlView;
+    private ColorControlView _colorControlView;
+    private SegmentControlView _segmentControlView;
+    private Button _selectedModeButton;
     private bool _isPowerCommandInProgress;
 
     public event PropertyChangedEventHandler PropertyChanged;
@@ -127,10 +131,19 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
 
     public MainWindow()
     {
-        MainImplementation();
         InitializeComponent();
         this.DataContext = this;
-        UpdateColorPreviews();
+        InitializeModeViews();
+        MainImplementation();
+    }
+
+    private void InitializeModeViews()
+    {
+        _temperatureControlView = new TemperatureControlView(ApplyTemperatureAsync);
+        _colorControlView = new ColorControlView(ApplyColorAsync);
+        _segmentControlView = new SegmentControlView(ApplySegmentsAsync);
+        ModeContentHost.Content = _temperatureControlView;
+        SetSelectedMode(BtnTemperatureMode);
     }
 
     private async void MainImplementation()
@@ -141,6 +154,9 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         if (LookForApiKey())
         {
             InitializeServices();
+            _temperatureControlView.SetCanApply(true);
+            _colorControlView.SetCanApply(true);
+            _segmentControlView.SetCanApply(true);
             await GetDeviceState();
             await TurnOnAfterSunset();
         }
@@ -241,12 +257,6 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
 
     }
 
-    private async void BtnColorTemp_Click(object sender, RoutedEventArgs e)
-    {
-        await PutColorTemp((int)colorTemp_slider.Value);
-        await Task.Delay(SLEEPTIME);
-    }
-
     private async void BtnBrightness_Click(object sender, RoutedEventArgs e)
     {
         int b = (int)brightness_slider.Value;
@@ -257,6 +267,12 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
     public async Task PutColorTemp(int colorTemp)
     {
         await _httpService.SetColorTemp(colorTemp);
+    }
+
+    private async Task ApplyTemperatureAsync(int colorTemp)
+    {
+        await PutColorTemp(colorTemp);
+        await Task.Delay(SLEEPTIME);
     }
 
     public async Task PutBrightness(int brightness)
@@ -272,6 +288,23 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
     public async Task PutColor(RgbColor color)
     {
         await _httpService.SetColor(color);
+    }
+
+    private async Task ApplyColorAsync(RgbColor color)
+    {
+        await PutColor(color);
+        await Task.Delay(SLEEPTIME);
+    }
+
+    private async Task<bool> ApplySegmentsAsync(int[] segments, RgbColor color)
+    {
+        bool succeeded = await _httpService.SetSegmentColor(segments, color);
+        if (succeeded)
+        {
+            await Task.Delay(SLEEPTIME);
+        }
+
+        return succeeded;
     }
 
     public async Task GetDeviceState()
@@ -302,43 +335,76 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         ResponseMessage = response.message;
 
         brightness_slider.Value = response.data.properties[2].brightness;
-        blue_slider.Value = response.data.properties[3].color.b;
-        red_slider.Value = response.data.properties[3].color.r;
-        green_slider.Value = response.data.properties[3].color.g;
-        colorTemp_slider.Value = response.data.properties.Length == 5 ? (double)response.data.properties[4].colorTem : 2000;
-        UpdateColorPreviews();
+        _colorControlView.SetColor(response.data.properties[3].color);
+        _temperatureControlView.SetTemperature(response.data.properties.Length == 5
+            ? response.data.properties[4].colorTem ?? 2000
+            : 2000);
     }
 
-    private void ColorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void BtnTemperatureMode_Click(object sender, RoutedEventArgs e)
     {
-        if (RgbColorPreview is not null &&
-            ColorTempPreview is not null &&
-            red_slider is not null && blue_slider is not null && green_slider is not null && colorTemp_slider is not null)
-        {
-            UpdateColorPreviews();
-        }
+        ModeContentHost.Content = _temperatureControlView;
+        SetSelectedMode(BtnTemperatureMode);
     }
 
-    private void UpdateColorPreviews()
+    private void BtnColorMode_Click(object sender, RoutedEventArgs e)
     {
-        if (RgbColorPreview is not null)
+        ModeContentHost.Content = _colorControlView;
+        SetSelectedMode(BtnColorMode);
+    }
+
+    private void BtnSegmentsMode_Click(object sender, RoutedEventArgs e)
+    {
+        ModeContentHost.Content = _segmentControlView;
+        SetSelectedMode(BtnSegmentsMode);
+    }
+
+    private void SetSelectedMode(Button selectedButton)
+    {
+        _selectedModeButton = selectedButton;
+        Button[] modeButtons = { BtnTemperatureMode, BtnColorMode, BtnSegmentsMode };
+        foreach (Button button in modeButtons)
         {
-            RgbColorPreview.Background = new SolidColorBrush(Color.FromRgb(
-                (byte)red_slider.Value,
-                (byte)green_slider.Value,
-                (byte)blue_slider.Value));
+            bool isSelected = button == selectedButton;
+            button.Tag = isSelected ? "Selected" : null;
+            button.BorderThickness = button == selectedButton
+                ? new Thickness(2, 2, 2, 0)
+                : new Thickness(1);
+            if (button == selectedButton)
+            {
+                button.SetResourceReference(Control.BorderBrushProperty, "SliderColor");
+            }
+            else
+            {
+                button.ClearValue(Control.BorderBrushProperty);
+            }
         }
 
-        if (ColorTempPreview is not null)
+        ModeContentBorder.SetResourceReference(Border.BorderBrushProperty, "SliderColor");
+        ModeContentBorder.BorderThickness = new Thickness(2, 0, 2, 2);
+        UpdateModeTopBorder();
+    }
+
+    private void ModeCardContent_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateModeTopBorder();
+    }
+
+    private void UpdateModeTopBorder()
+    {
+        if (_selectedModeButton is null || ModeCardContent.ActualWidth <= 0 || _selectedModeButton.ActualWidth <= 0)
         {
-            // Keep the preview close to white while showing the warm-to-cool shift.
-            double progress = Math.Clamp((colorTemp_slider.Value - colorTemp_slider.Minimum) /
-                (colorTemp_slider.Maximum - colorTemp_slider.Minimum), 0, 1);
-            byte red = (byte)Math.Round(255 + (224 - 255) * progress);
-            byte green = (byte)Math.Round(238 + (244 - 238) * progress);
-            byte blue = (byte)Math.Round(216 + (255 - 216) * progress);
-            ColorTempPreview.Background = new SolidColorBrush(Color.FromRgb(red, green, blue));
+            return;
         }
+
+        Point selectedTabOrigin = _selectedModeButton
+            .TransformToVisual(ModeCardContent)
+            .Transform(new Point(0, 0));
+        double selectedTabStart = Math.Clamp(selectedTabOrigin.X, 0, ModeCardContent.ActualWidth);
+        double selectedTabEnd = Math.Clamp(selectedTabOrigin.X + _selectedModeButton.ActualWidth, 0, ModeCardContent.ActualWidth);
+
+        ModeTopLeftLine.Width = selectedTabStart;
+        ModeTopRightLine.Width = Math.Max(0, ModeCardContent.ActualWidth - selectedTabEnd);
     }
 
     private async void TglBtnSwitch_Click(object sender, RoutedEventArgs e)
@@ -372,18 +438,6 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         await GetDeviceState();
     }
 
-    private async void BtnColor_Click(object sender, RoutedEventArgs e)
-    {
-        RgbColor color = new()
-        {
-            r = (short)red_slider.Value,
-            b = (short)blue_slider.Value,
-            g = (short)green_slider.Value
-        };
-        await PutColor(color);
-        await Task.Delay(SLEEPTIME);
-    }
-
     private void BtnSettings_Click(object sender, RoutedEventArgs e)
     {
         SettingsView settingsView = new()
@@ -392,16 +446,6 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
         settingsView.ShowDialog();
-    }
-
-    private void BtnSegments_Click(object sender, RoutedEventArgs e)
-    {
-        SegmentControlView segmentView = new(_httpService)
-        {
-            Owner = this,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-        segmentView.ShowDialog();
     }
 
     public static void SetTheme()
