@@ -1,6 +1,8 @@
 ﻿using GoveeAPIController.src.Models;
 using GoveeAPIController.src.Services.Interfaces;
 
+using System.Collections.Generic;
+
 namespace GoveeAPIController.src.Services.Implementation;
 
 public class HttpService : IHttpService
@@ -36,6 +38,11 @@ public class HttpService : IHttpService
     {
         var command = new Command<string> { name = "turn", value = lightSwitch };
         return await _apiService.SendCommand(command);
+    }
+
+    public Task<bool> SetSegmentColor(IEnumerable<int> segments, RgbColor color)
+    {
+        return _apiService.SetSegmentColor(segments, color);
     }
 
     public async Task<DeviceStateResponse> GetDeviceState()

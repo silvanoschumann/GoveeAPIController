@@ -130,6 +130,7 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         MainImplementation();
         InitializeComponent();
         this.DataContext = this;
+        UpdateColorPreviews();
     }
 
     private async void MainImplementation()
@@ -296,7 +297,7 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
             IsSwitchOn = false;
         }
 
-        LetzteAktualisierung = $"Letzte Aktualisierung: {DateTime.Now:HH:mm:ss}";
+        LetzteAktualisierung = $"{DateTime.Now:HH:mm:ss}";
         ResponseCode = response.code.ToString();
         ResponseMessage = response.message;
 
@@ -305,6 +306,39 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
         red_slider.Value = response.data.properties[3].color.r;
         green_slider.Value = response.data.properties[3].color.g;
         colorTemp_slider.Value = response.data.properties.Length == 5 ? (double)response.data.properties[4].colorTem : 2000;
+        UpdateColorPreviews();
+    }
+
+    private void ColorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (RgbColorPreview is not null &&
+            ColorTempPreview is not null &&
+            red_slider is not null && blue_slider is not null && green_slider is not null && colorTemp_slider is not null)
+        {
+            UpdateColorPreviews();
+        }
+    }
+
+    private void UpdateColorPreviews()
+    {
+        if (RgbColorPreview is not null)
+        {
+            RgbColorPreview.Background = new SolidColorBrush(Color.FromRgb(
+                (byte)red_slider.Value,
+                (byte)green_slider.Value,
+                (byte)blue_slider.Value));
+        }
+
+        if (ColorTempPreview is not null)
+        {
+            // Keep the preview close to white while showing the warm-to-cool shift.
+            double progress = Math.Clamp((colorTemp_slider.Value - colorTemp_slider.Minimum) /
+                (colorTemp_slider.Maximum - colorTemp_slider.Minimum), 0, 1);
+            byte red = (byte)Math.Round(255 + (224 - 255) * progress);
+            byte green = (byte)Math.Round(238 + (244 - 238) * progress);
+            byte blue = (byte)Math.Round(216 + (255 - 216) * progress);
+            ColorTempPreview.Background = new SolidColorBrush(Color.FromRgb(red, green, blue));
+        }
     }
 
     private async void TglBtnSwitch_Click(object sender, RoutedEventArgs e)
@@ -358,6 +392,16 @@ public partial class MainWindow : MetroWindow, INotifyPropertyChanged
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
         settingsView.ShowDialog();
+    }
+
+    private void BtnSegments_Click(object sender, RoutedEventArgs e)
+    {
+        SegmentControlView segmentView = new(_httpService)
+        {
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        segmentView.ShowDialog();
     }
 
     public static void SetTheme()

@@ -56,11 +56,12 @@
                                  Width="24"/>
                 </Button>
             </Grid>
-            <Grid Grid.Column="1" 
+            <Grid Grid.Column="0"
+                  Grid.ColumnSpan="3"
                   HorizontalAlignment="Stretch" 
                   PreviewMouseMove="Grid_PreviewMouseMove">
 
-                    <TextBlock Text="GOVEE LIGHTBAR CONTROLLER"
+                <TextBlock Text="GOVEE LIGHTBAR CONTROLLER"
                                FontFamily="Calibri"
                                FontSize="18"
                                FontWeight="Bold"
@@ -171,7 +172,7 @@
             </Grid>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="18,14,18,12">
+        <Grid Grid.Row="1" Margin="2,14,2,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.1*" MinWidth="115"/>
                 <ColumnDefinition Width="1.1*" MinWidth="125"/>
@@ -179,90 +180,132 @@
                 <ColumnDefinition Width="1.3*" MinWidth="145"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Margin="4" CornerRadius="12" Background="{DynamicResource PanelColor}"/>
-            <Border Grid.Column="1" Margin="4" CornerRadius="12" Background="{DynamicResource PanelColor}"/>
-            <Border Grid.Column="2" Margin="4" CornerRadius="12" Background="{DynamicResource PanelColor}"/>
-            <Border Grid.Column="3" Margin="4" CornerRadius="12" Background="{DynamicResource PanelColor}"/>
+            <Border Grid.Column="0" 
+                    Margin="4" 
+                    CornerRadius="12" 
+                    Background="{DynamicResource PanelColor}" 
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="1"/>
+            <Border Grid.Column="1" 
+                    Margin="4" 
+                    CornerRadius="12" 
+                    Background="{DynamicResource PanelColor}"
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="1"/>
+            <Border Grid.Column="2" 
+                    Margin="4" 
+                    CornerRadius="12" 
+                    Background="{DynamicResource PanelColor}"
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="1"/>
+            <Border Grid.Column="3" 
+                    Margin="4" 
+                    CornerRadius="12" 
+                    Background="{DynamicResource PanelColor}" 
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="1"/>
 
             <Grid Grid.Column="0" Margin="12,12,12,10">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="BRIGHTNESS" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,12"/>
-                <Slider x:Name="brightness_slider" Grid.Row="1" Maximum="100" HorizontalAlignment="Center" VerticalAlignment="Stretch" Style="{DynamicResource SliderTheme}" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,0,0,10" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ElementName=brightness_txtbox, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="brightness_txtbox" Grid.Row="2" HorizontalAlignment="Center" Text="{Binding ElementName=brightness_slider, Path=Value}" VerticalAlignment="Center" Width="80" Style="{DynamicResource TbTheme}" Height="28" BorderThickness="1" TextAlignment="Center" Margin="0,0,0,10"/>
-                <Button Name="BtnBrightness" Grid.Row="3" Content="BRIGHTNESS" Style="{DynamicResource BtnTheme}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasAPIKey}" Click="BtnBrightness_Click"/>
+                <Slider x:Name="brightness_slider" Grid.Row="1" Maximum="100" HorizontalAlignment="Center" VerticalAlignment="Stretch" Style="{DynamicResource SliderTheme}" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,0,0,10" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                <Button Name="BtnBrightness" Grid.Row="2" Content="BRIGHTNESS" Style="{DynamicResource BtnTheme}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasAPIKey}" Click="BtnBrightness_Click"/>
             </Grid>
 
             <Grid Grid.Column="1" Margin="12,12,12,10">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="COLOR TEMPERATURE" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,12"/>
-                <Slider x:Name="colorTemp_slider" Grid.Row="1" Maximum="9000" Minimum="2000" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,0,0,10" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ElementName=colorTemp_txtbox, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="colorTemp_txtbox" Grid.Row="2" HorizontalAlignment="Center" Text="{Binding ElementName=colorTemp_slider, Path=Value}" VerticalAlignment="Center" Style="{DynamicResource TbTheme}" Height="28" Width="80" BorderThickness="1" TextAlignment="Center" Margin="0,0,0,10"/>
+                <Slider x:Name="colorTemp_slider" Grid.Row="1" Maximum="9000" Minimum="2000" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,0,0,10" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ColorSlider_ValueChanged"/>
+                <Border x:Name="ColorTempPreview" Grid.Row="2" Width="28" Height="28" CornerRadius="5" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,10" ToolTip="Vorschau der Weißtönung"/>
                 <Button Name="BtnColorTemp" Grid.Row="3" Content="COLORTEMP" Style="{DynamicResource BtnTheme}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasAPIKey}" Click="BtnColorTemp_Click"/>
             </Grid>
 
             <Grid Grid.Column="2" Margin="12,12,12,10">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.ColumnSpan="3" Text="COLOR" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,12"/>
                 <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
                     <Grid Grid.Column="0" Margin="4,0">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <Label Name="red_Lbl" Content="RED" HorizontalAlignment="Center" FontFamily="Calibri" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource ForegroundColor}"/>
-                        <Slider x:Name="red_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ElementName=red_txtbox, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Slider x:Name="red_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ColorSlider_ValueChanged"/>
                     </Grid>
                     <Grid Grid.Column="1" Margin="4,0">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <Label Name="blue_Lbl" Content="BLUE" HorizontalAlignment="Center" FontFamily="Calibri" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource ForegroundColor}"/>
-                        <Slider x:Name="blue_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ElementName=blue_txtbox, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Slider x:Name="blue_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ColorSlider_ValueChanged"/>
                     </Grid>
                     <Grid Grid.Column="2" Margin="4,0">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <Label Name="green_Lbl" Content="GREEN" HorizontalAlignment="Center" FontFamily="Calibri" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource ForegroundColor}"/>
-                        <Slider x:Name="green_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ElementName=green_txtbox, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Slider x:Name="green_slider" Grid.Row="1" Maximum="255" HorizontalAlignment="Center" VerticalAlignment="Stretch" Orientation="Vertical" Height="170" MinHeight="115" Margin="0,6,0,0" Style="{DynamicResource SliderTheme}" TickPlacement="None" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ColorSlider_ValueChanged"/>
                     </Grid>
                 </Grid>
-                <Grid Grid.Row="2" Margin="0,8,0,10">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <TextBox x:Name="red_txtbox" Grid.Column="0" HorizontalAlignment="Center" TextWrapping="Wrap" BorderThickness="1" Text="{Binding ElementName=red_slider, Path=Value}" Style="{DynamicResource TbTheme}" Height="28" Width="70" TextAlignment="Center"/>
-                    <TextBox x:Name="blue_txtbox" Grid.Column="1" TextWrapping="Wrap" BorderThickness="1" Style="{DynamicResource TbTheme}" Height="28" Text="{Binding ElementName=blue_slider, Path=Value}" HorizontalAlignment="Center" Width="70" TextAlignment="Center"/>
-                    <TextBox x:Name="green_txtbox" Grid.Column="2" Style="{DynamicResource TbTheme}" Height="28" HorizontalAlignment="Center" TextWrapping="Wrap" BorderThickness="1" Text="{Binding ElementName=green_slider, Path=Value}" Width="70" TextAlignment="Center"/>
+                <Grid Grid.Row="3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Name="BtnColor" Grid.Column="0" Content="COLOR" HorizontalAlignment="Center" Style="{DynamicResource BtnTheme}" IsEnabled="{Binding HasAPIKey}" Click="BtnColor_Click"/>
+                    <Border x:Name="RgbColorPreview" Grid.Column="1" Width="30" Height="28" CornerRadius="5" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" Margin="8,0,0,0" ToolTip="Vorschau der RGB-Farbe"/>
                 </Grid>
-                <Button Name="BtnColor" Grid.Row="3" Content="COLOR" HorizontalAlignment="Stretch" Style="{DynamicResource BtnTheme}" IsEnabled="{Binding HasAPIKey}" Click="BtnColor_Click"/>
             </Grid>
 
             <Grid Grid.Column="3" Margin="12,12,12,10">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
                 <TextBlock Text="DEVICE" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,12"/>
                 <StackPanel Grid.Row="1" VerticalAlignment="Top">
                     <Button x:Name="BtnDeviceState" Content="STATE" Style="{DynamicResource BtnTheme}" IsEnabled="{Binding HasAPIKey}" Click="BtnDeviceState_Click" Margin="0,0,0,8"/>
                     <Button Content="DEVICE" Style="{DynamicResource BtnTheme}" IsEnabled="{Binding HasAPIKey}" Margin="0,0,0,16"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <MD:PackIcon Kind="WeatherSunset" Width="24" Height="24"/>
-                        <TextBox Margin="5,0,0,0" Background="Transparent" BorderThickness="0" IsReadOnly="True" Text="{Binding HeutigerSonnenuntergang}" Style="{DynamicResource TbTheme}"/>
-                    </StackPanel>
+                    <Button Content="SEGMENTE" Style="{DynamicResource BtnTheme}" IsEnabled="{Binding HasAPIKey}" Click="BtnSegments_Click"/>
                 </StackPanel>
                 <ToggleButton Grid.Row="2" Name="TglBtnSwitch" IsEnabled="{Binding HasAPIKey}" Click="TglBtnSwitch_Click" HorizontalAlignment="Center" IsChecked="{Binding IsSwitchOn, Mode=TwoWay}" Margin="0,16,0,0">
-                        <ToggleButton.Style>
-                            <Style TargetType="ToggleButton">
-                                <Setter Property="Foreground" Value="White"/>
-                                <Setter Property="Height" Value="36"/>
-                                <Setter Property="Width" Value="36"/>
-                                <Setter Property="HorizontalAlignment" Value="Right"/>
-                                <Setter Property="VerticalAlignment" Value="Bottom"/>
-                                <Setter Property="Margin" Value="0 0 30 30"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ToggleButton">
-                                            <Border CornerRadius="10">
-                                                <Grid>
+                    <ToggleButton.Style>
+                        <Style TargetType="ToggleButton">
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Height" Value="36"/>
+                            <Setter Property="Width" Value="36"/>
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Setter Property="VerticalAlignment" Value="Bottom"/>
+                            <Setter Property="Margin" Value="0 0 30 30"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border CornerRadius="10">
+                                            <Grid>
 
-                                                    <MD:PackIcon Name="PIOff"
+                                                <MD:PackIcon Name="PIOff"
                       Background="DarkRed"
                       Kind="PowerSettingsNew"
                       Width="36"
@@ -270,7 +313,7 @@
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"/>
 
-                                                    <MD:PackIcon Name="PIOn"
+                                                <MD:PackIcon Name="PIOn"
                       Background="LimeGreen"
                       Kind="PowerSettingsNew"
                       Visibility="Collapsed"
@@ -278,27 +321,27 @@
                       Height="36"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch">
-                                                    </MD:PackIcon>
-                                                </Grid>
+                                                </MD:PackIcon>
+                                            </Grid>
 
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsChecked" Value="True">
-                                                    <Setter TargetName="PIOn" Property="Visibility" Value="Visible"/>
-                                                    <Setter TargetName="PIOff" Property="Visibility" Value="Collapsed"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ToggleButton.Style>
-                    </ToggleButton>
-                </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="PIOn" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="PIOff" Property="Visibility" Value="Collapsed"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ToggleButton.Style>
+                </ToggleButton>
             </Grid>
+        </Grid>
         <Border Grid.Row="2"
-                Margin="12,0,12,6"
-                Padding="10,6"
+                Margin="6,0,6,6"
+                Padding="12,8"
                 MinHeight="42"
                 CornerRadius="8"
                 Background="{DynamicResource PanelColor}"
@@ -306,23 +349,56 @@
                 BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock Text="LETZTE AKTUALISIERUNG" FontSize="9" FontWeight="Bold" Opacity="0.68"/>
-                    <TextBlock Text="{Binding LetzteAktualisierung, Mode=OneWay}"
-                               FontSize="11"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding LetzteAktualisierung}"/>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <MD:PackIcon Kind="Autorenew"
+                                     Width="17"
+                                     Height="17"
+                                     Foreground="{DynamicResource ForegroundColor}"
+                                     ToolTip="Letzte Aktualisierung"/>
+                        <TextBlock Text="{Binding LetzteAktualisierung, Mode=OneWay}"
+                                   FontSize="11"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="7,0,0,0"
+                                   VerticalAlignment="Center"
+                                   ToolTip="Letzte Aktualisierung"/>
+                    </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="API-ANTWORT" FontSize="9" FontWeight="Bold" Opacity="0.68"/>
-                    <TextBlock Text="{Binding Response, Mode=OneWay}"
-                               FontSize="11"
-                               TextWrapping="Wrap"
-                               MaxHeight="30"
-                               ToolTip="{Binding Response}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <MD:PackIcon Kind="SwapVertical"
+                                     Width="17"
+                                     Height="17"
+                                     Foreground="{DynamicResource ForegroundColor}"
+                                     ToolTip="API-Antwort"/>
+                        <TextBlock Text="{Binding Response, Mode=OneWay}"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   MaxHeight="30"
+                                   Margin="7,0,0,0"
+                                   VerticalAlignment="Center"
+                                   ToolTip="API-Antwort"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <MD:PackIcon Kind="WeatherSunset"
+                                     Width="17"
+                                     Height="17"
+                                     Foreground="{DynamicResource ForegroundColor}"
+                                     ToolTip="Sonnenuntergang"/>
+                        <TextBlock Text="{Binding HeutigerSonnenuntergang}"
+                                   FontSize="11"
+                                   Margin="7,0,0,0"
+                                   VerticalAlignment="Center"
+                                   ToolTip="Sonnenuntergang"/>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
