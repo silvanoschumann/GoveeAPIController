@@ -12,7 +12,8 @@
                 MinWidth="460"
                 WindowStartupLocation="CenterOwner">
 
-    <Grid Margin="18,14,18,16">
+    <Grid>
+      <Grid Margin="18,14,18,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -21,26 +22,12 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" PreviewMouseMove="Grid_PreviewMouseMove">
                 <TextBlock Text="Einstellungen" FontSize="20" FontWeight="Bold"/>
                 <TextBlock Text="Passe das Erscheinungsbild der Anwendung an."
                            Margin="0,3,0,0"
                            Opacity="0.72"/>
             </StackPanel>
-            <Button Grid.Column="1"
-                    Name="BtnClose"
-                    Click="BtnClose_Click"
-                    Width="36"
-                    Height="36"
-                    BorderThickness="0"
-                    Style="{DynamicResource TopBtnTheme}"
-                    VerticalAlignment="Top">
-                <MD:PackIcon Kind="WindowClose" Width="18" Height="18"/>
-            </Button>
         </Grid>
 
         <TextBlock Grid.Row="1"
@@ -95,9 +82,9 @@
                     HorizontalAlignment="Right"
                     Margin="0,10,0,0">
             <Button Content="Abbrechen"
-                    Width="110"
+                    Width="130"
                     Margin="0,0,10,0"
-                    Style="{DynamicResource TopBtnTheme}"
+                    Style="{DynamicResource BtnTheme}"
                     Click="BtnClose_Click"/>
             <Button x:Name="BtnSave"
                     Width="130"
@@ -105,5 +92,19 @@
                     Style="{DynamicResource BtnTheme}"
                     Click="BtnSave_Click"/>
         </StackPanel>
+      </Grid>
+
+        <Button Name="BtnClose"
+                Click="BtnClose_Click"
+                Width="44"
+                Height="44"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                BorderThickness="0"
+                Style="{DynamicResource BtnCloseStyle}">
+            <MD:PackIcon Kind="WindowClose"
+                         Width="24"
+                         Height="24"/>
+        </Button>
     </Grid>
 </MW:MetroWindow>

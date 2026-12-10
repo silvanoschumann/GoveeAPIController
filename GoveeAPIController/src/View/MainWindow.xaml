@@ -143,7 +143,7 @@
                                                          Value="True">
                                                     <Setter TargetName="TBorder"
                                                             Property="Background"
-                                                            Value="#FF424242"/>
+                                                            Value="{DynamicResource MouseOverBackgroundColor}"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
