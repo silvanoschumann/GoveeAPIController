@@ -165,8 +165,9 @@
                             </Track.DecreaseRepeatButton>
 
                             <Track.Thumb>
-                                <Thumb Background="{DynamicResource BorderColor}" 
-                                       BorderThickness="0"
+                                <Thumb Background="{DynamicResource ForegroundColor}"
+                                       BorderBrush="{DynamicResource SliderColor}"
+                                       BorderThickness="2"
                                        Width="20"
                                        Height="20">
                                     <Thumb.Template>
